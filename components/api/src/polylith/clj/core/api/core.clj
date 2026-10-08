@@ -22,8 +22,7 @@
         since-str (str "since:" (key->str since))
         args (if (empty? keys-str)
                ["ws" since-str]
-               ["ws" since-str (str "get:" (str/join ":" keys-str))])
-        user-input (user-input/extract-arguments args)
+               ["ws" since-str (str "get:" (str/join ":" keys-str))])        user-input (user-input/extract-arguments args)
         workspace (workspace/workspace user-input)]
     (if (empty? keys-str)
       workspace
