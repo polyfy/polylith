@@ -18,3 +18,7 @@
           :changed-components ["cmd" "workspace"]
           :changed-projects []}
          (brick/changed-entities files {:missing []}))))
+
+(def abc :123)
+
+abc

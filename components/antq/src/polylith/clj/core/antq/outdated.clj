@@ -17,7 +17,7 @@
   (let [{:keys [bases components projects]} configs]
     (concat bases components projects)))
 
-(defn oldest-lib-version [result [lib v2]]
+(defn oldest-lib1-version [result [lib v2]]
   (if (:mvn/version v2)
     (let [v1 (result lib v2)
           v (maven/oldest-lib v1 v2 :mvn/version)]
