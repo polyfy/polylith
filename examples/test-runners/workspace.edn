@@ -19,14 +19,16 @@
             "kaocha-override-global" {:alias "override"
                                       :necessary ["auth-ui" "invoicer" "test-setup"]
                                       :test {:setup-fn se.external.test-setup.interface/setup
-                                             :create-test-runner [polylith-kaocha.test-runner/create]}}
+                                             :create-test-runner [polylith-kaocha.test-runner/create
+                                                                  se.external.test-run-id-demo/create]}}
 
             "multiple-test-runners" {:alias "multiple"
                                      :necessary ["auth-ui" "invoicer" "test-setup"]
                                      :test {:setup-fn se.external.test-setup.interface/setup
                                             :create-test-runner [:default
                                                                  polylith-kaocha.test-runner/create
-                                                                 org.corfield.external-test-runner.interface/create]}}}
+                                                                 org.corfield.external-test-runner.interface/create
+                                                                 se.external.test-run-id-demo/create]}}}
  :test {:create-test-runner org.corfield.external-test-runner.interface/create}
  :test-configs {:default-test-runner  {:create-test-runner [:default]}
                 :external-test-runner {:create-test-runner [org.corfield.external-test-runner.interface/create]}

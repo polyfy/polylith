@@ -891,12 +891,15 @@ poly test :verbose
 
 [source,clojure]
 ----
+# test-run-id: f758cddd-a1ac-4bb4-96cd-389402e71e15 ;; <1>
+
 # config:
 {:mvn/repos {"central" {:url "https://repo1.maven.org/maven2/"}, ...
-# paths: ;; <1>
+# paths: ;; <2>
 ["bases/cli/resources" "bases/cli/src" "components/user-remote/resources" ...
 ----
-<1> Represents the JVM classpath
+<1> Identifies the test run, see xref:test-runners.adoc#test-run-id[Test Run ID]
+<2> Represents the JVM classpath
 
 == Long-Lived Shell Sessions
 

@@ -17,6 +17,11 @@ Running test setup for the kaocha-override-global project: se.external.test-setu
 Running tests for the kaocha-override-global project using test runner: polylith-kaocha...
 [(.)]
 1 tests, 1 assertions, 0 failures.
+Running test setup for the kaocha-override-global project: se.external.test-setup.interface/setup
+========== kaocha-override-global ========== 
+
+Running tests for the kaocha-override-global project using test runner: Test run id demo...
+Project 1 in this test run (kaocha-override-global) created a new seed.
 Running test setup for the multiple-test-runners project: se.external.test-setup.interface/setup
 ========== multiple-test-runners ========== 
 
@@ -46,6 +51,11 @@ Ran 1 tests containing 1 assertions.
 0 failures, 0 errors.
 
 Test results: 1 passes, 0 failures, 0 errors.
+Running test setup for the multiple-test-runners project: se.external.test-setup.interface/setup
+========== multiple-test-runners ========== 
+
+Running tests for the multiple-test-runners project using test runner: Test run id demo...
+Project 2 in this test run (multiple-test-runners) reuses the seed created by the first project.
 
 Execution time: x seconds
 

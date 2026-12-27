@@ -173,7 +173,7 @@ Optionally, reify the `ExternalTestRunner` protocol to make an external test run
 
 ...
 
-(defn create [{:keys [workspace project test-settings is-verbose color-mode changes]}]
+(defn create [{:keys [workspace project test-settings test-run-id is-verbose color-mode changes]}]
   ...
 
   (reify
@@ -209,6 +209,9 @@ a| A map containing details for the project that `poly` is currently testing.
 a| Test settings for the project that `poly` is currently testing.
 The `poly` tool extracts this information from `workspace.edn`.
 
+| `:test-run-id`
+a| A string that uniquely identifies the current test run, see xref:#test-run-id[Test Run ID].
+
 | `:is-verbose`
 a| When `true` the `poly` tool is running tests in verbose mode.
 
@@ -220,6 +223,43 @@ a| The color mode under which the `poly` tool is currently running.
 a| A map of changes since the last stable point in time.
 
 |===
+
+The same keys are also included in the `runner-opts` map that is passed to `tests-present?` and `run-tests`.
+
+[[test-run-id]]
+== Test Run ID
+
+The `poly` tool creates a new instance of each test runner for every project it tests.
+If you run `poly test` and three projects need to be tested with two test runners each, then six test runner instances are created, one after the other.
+Each instance only knows about the project it was created for, and the `TestRunner` protocol has no "before the test run" or "after the test run" hooks.
+
+This becomes a problem as soon as a test runner needs something to be the same for the whole test run, for example:
+
+* A random seed, so that all projects run their tests in the same randomised order, which you can then reproduce.
+* A shared output directory or a single report that collects the results from all projects.
+* Something expensive that should only be initialised once per test run and not once per project.
+* An id to correlate log entries and test results that belong to the same test run.
+
+To support this, the `poly` tool creates a _test run id_ each time the xref:commands.adoc#test[test] command is executed and passes it to all test runners as `:test-run-id`:
+
+* It is a string containing a random UUID, e.g. `"f758cddd-a1ac-4bb4-96cd-389402e71e15"`.
+* It is the same for all projects and all test runners during a test run.
+* A new id is created the next time the `test` command is executed.
+This is also true when you run `test` several times from the same xref:shell.adoc[shell], where the JVM (and therefore any state in your test runner's namespace) lives on between the test runs.
+
+The test run id is not a hook, it's only a value, but it is enough to detect that a new test run has started.
+A test runner can keep its state in a `defonce` atom together with the test run id, and reset the state when the id changes.
+This works because the namespace of a test runner is loaded by the `poly` tool itself, and not in the isolated classloader of the tested project.
+
+See the https://github.com/polyfy/polylith/blob/master/examples/test-runners/test-runner/src/se/external/test_run_id_demo.clj[test-run-id-demo] test runner for a complete example.
+It is used by two of the projects in the https://github.com/polyfy/polylith/tree/master/examples/test-runners[examples/test-runners] workspace, where the second project reuses the seed that was created by the first project.
+
+A few things to be aware of:
+
+* If you pass in `:verbose` to the `test` command, the test run id is printed before the tests are executed.
+* An xref:#external[external test runner] runs the tests in a subprocess, and needs to pass the test run id (or what it derived from it) on to the subprocess itself, e.g. as a JVM option.
+* The `:test-run-id` key was added in version `0.3.34`.
+If your test runner also needs to work with older versions of the `poly` tool, it has to handle that the value is `nil`.
 
 [[test-configuration]]
 == Test configuration
