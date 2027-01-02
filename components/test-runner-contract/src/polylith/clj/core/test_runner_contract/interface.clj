@@ -10,6 +10,12 @@
   - `color-mode`       The color-mode that the poly tool is currently running with.
                        `TestRunner` is expected to respect the color mode.
   - `project`          A map containing the project information.
+  - `test-run-id`      A string (a random UUID) that identifies the current test
+                       run, which is one execution of the test command. All test
+                       runner instances get the same id during a test run, for
+                       all projects, and a new id is created for the next test run.
+                       Use it if your `TestRunner` needs to share something between
+                       the projects in a test run, e.g. a random seed.
   - `all-paths`        A vector of all paths necessary to create a classpath for
                        running the tests in isolation within the context of the
                        current project.
@@ -45,7 +51,7 @@
   `ExternalTestRunner`:
 
   ```Clojure
-  (defn create [{:keys [workspace project test-settings is-verbose color-mode changes]}]
+  (defn create [{:keys [workspace project test-settings test-run-id is-verbose color-mode changes]}]
     ...
 
     (reify

@@ -131,3 +131,45 @@
                (:call-count @mock)))
         (is (= [[teardown-fn "teardown" "test-project-name" class-loader "light"]]
                (:call-args @mock)))))))
+
+(deftest test-opts--includes-the-test-run-id
+  (is (= {:workspace     {:name "ws"}
+          :project       {:name "p1" :test {:create-test-runner [:default]}}
+          :changes       {:changed-files []}
+          :test-settings {:create-test-runner [:default]}
+          :test-run-id   "my-test-run-id"
+          :is-verbose    false
+          :color-mode    "none"}
+         (core/->test-opts {:name "ws"}
+                           {:changed-files []}
+                           {:name "p1" :test {:create-test-runner [:default]}}
+                           "my-test-run-id"
+                           false
+                           "none"))))
+
+(defn run-and-collect-test-run-ids
+  "Executes the test run and returns [project-name test-run-id] for each tested project."
+  [workspace]
+  (let [calls (atom [])]
+    (with-redefs [core/run-tests-for-project (fn [{:keys [project test-run-id]}]
+                                               (swap! calls conj [(:name project) test-run-id]))]
+      (with-out-str
+        (core/run workspace false "none")))
+    @calls))
+
+(deftest run--all-projects-share-the-same-test-run-id-which-is-unique-per-test-run
+  (let [workspace {:projects   [{:name "p2" :bricks-to-test ["b"]}
+                                {:name "p1" :bricks-to-test ["a"]}
+                                {:name "p3" :bricks-to-test [] :projects-to-test []}]
+                   :user-input {}
+                   :settings   {}}
+        run1 (run-and-collect-test-run-ids workspace)
+        run2 (run-and-collect-test-run-ids workspace)
+        id1 (-> run1 first second)
+        id2 (-> run2 first second)]
+    (is (= ["p1" "p2"] (mapv first run1)))
+    (is (string? id1))
+    (is (some? (parse-uuid id1)))
+    (is (= [id1 id1] (mapv second run1)))
+    (is (= [id2 id2] (mapv second run2)))
+    (is (not= id1 id2))))

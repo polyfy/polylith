@@ -15,6 +15,8 @@
                                  :deps/root "projects/kaocha-wrapper"}}}
 
             :poly {:main-opts ["-m" "polylith.clj.core.poly-cli.core"]
+                   ;; Our own test runner, used by two of the projects in workspace.edn.
+                   :extra-paths ["test-runner/src"]
                    :extra-deps {polylith-kaocha/test-runner
                                 {:git/url "https://github.com/imrekoszo/polylith-kaocha"
                                  :git/tag "v0.8.6"

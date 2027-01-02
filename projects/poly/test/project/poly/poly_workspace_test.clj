@@ -1570,7 +1570,9 @@
                   "with:exclude-dummy"))))
 
 (deftest test-runner-override-global-test-runner
-  (is (= ["{:create-test-runner [polylith-kaocha.test-runner/create],"
+  (is (= ["{:create-test-runner"
+          " [polylith-kaocha.test-runner/create"
+          "  se.external.test-run-id-demo/create],"
           " :setup-fn se.external.test-setup.interface/setup}"]
          (run-cmd "examples/test-runners"
                   "ws"

@@ -114,15 +114,23 @@
                    {:form form}
                    e))))))
 
+(defn ->test-run-id
+  "Returns an id that is unique for each test run (each execution of the test command).
+   The same id is passed to every test runner, for every project, during the test run."
+  []
+  (str (java.util.UUID/randomUUID)))
+
 (defn ->test-opts [workspace
                    changes
                    {:keys [test] :as project}
+                   test-run-id
                    is-verbose
                    color-mode]
   {:workspace workspace
    :project project
    :changes changes
    :test-settings test
+   :test-run-id test-run-id
    :is-verbose is-verbose
    :color-mode color-mode})
 
@@ -209,6 +217,7 @@
     (do (validator/print-messages workspace)
         false)
     (let [start-time (time-util/current-time)
+          test-run-id (->test-run-id)
           projects-to-test (sort-by :name (filterv affected-by-changes? projects))
           bricks-to-test (-> workspace :user-input :selected-bricks)
           component-names (into #{} (map :name) components)
@@ -222,8 +231,9 @@
           (print-projects-to-test projects-to-test color-mode)
           (print-bricks-to-test component-names base-names bricks-to-test color-mode)
           (println)
+          (when is-verbose (println (str "# test-run-id: " test-run-id "\n")))
           (doseq [project projects-to-test]
-            (let [test-opts (->test-opts workspace changes project is-verbose color-mode)]
+            (let [test-opts (->test-opts workspace changes project test-run-id is-verbose color-mode)]
               (run-tests-for-project test-opts)
               (System/gc)))))
       (print-execution-time start-time)
